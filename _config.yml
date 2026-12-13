@@ -1,0 +1,9 @@
+title: Yijie Wang
+collections:
+  notes:
+    output: true
+    permalink: /notes/:name/
+defaults:
+  - scope: { path: "", type: notes }
+    values: { layout: note }
+exclude: [plan, tools]

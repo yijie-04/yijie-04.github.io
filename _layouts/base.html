@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | escape }} · Yijie Wang</title>
+<meta name="description" content="{{ page.summary | escape }}">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/notes.css">
+</head>
+<body{% if page.theme %} class="{{ page.theme | escape }}"{% endif %}>
+<header><div class="in">
+  <a class="name" href="/">Yijie Wang</a>
+  <nav><a href="/">Home</a><a href="/notes/">Notes</a></nav>
+</div></header>
+<main>
+{{ content }}
+</main>
+<footer><span>© {{ site.time | date: "%Y" }} Yijie Wang</span><span>Toronto, Canada</span></footer>
+</body>
+</html>

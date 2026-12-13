@@ -1,0 +1,39 @@
+---
+layout: base
+---
+<h1>{{ page.title | escape }}</h1>
+<p class="summary">{{ page.summary | escape }}</p>
+<article class="intro">
+{{ content }}
+</article>
+{% assign topics = "World models,Reinforcement learning,Imitation learning,VLAs" | split: "," %}
+{% for topic in topics %}
+{% assign notes = site.notes | where: "topic", topic | sort: "updated" | reverse %}
+{% if notes.size > 0 %}
+<section>
+  {% assign first_title = notes[0].title | downcase %}{% assign topic_name = topic | downcase %}
+  {% unless notes.size == 1 and first_title == topic_name %}<h2>{{ topic }}</h2>{% endunless %}
+  {% for note in notes %}
+  {% if note.art %}
+  <a class="cover card" href="{{ note.url }}">
+    <div aria-hidden="true">{% include art/{{ note.art }}.svg %}</div>
+    <div class="words">
+      <h3>{{ note.title | escape }}</h3>
+      <p class="hook">{{ note.summary | escape }}</p>
+      <div class="foot">
+        {% for icon in note.icons %}<span><span class="icon {{ icon | downcase }}"></span> {{ icon }}</span>{% endfor %}
+        <span class="when">{{ note.updated | date: "%b %Y" }}</span>
+      </div>
+    </div>
+  </a>
+  {% else %}
+  <div class="entry">
+    <div><a class="t" href="{{ note.url }}">{{ note.title | escape }}</a><div class="d">{{ note.summary | escape }}</div></div>
+    <div class="when">{{ note.updated | date: "%b %Y" }}</div>
+  </div>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+{% endfor %}
+{% if site.notes.size == 0 %}<p>The first note is on its way.</p>{% endif %}
