@@ -2,8 +2,9 @@ title: Yijie Wang
 collections:
   notes:
     output: true
-    permalink: /notes/:name/
+    permalink: /writing/:name/
 defaults:
   - scope: { path: "", type: notes }
     values: { layout: note }
+plugins: [jekyll-redirect-from]
 exclude: [plan, tools]

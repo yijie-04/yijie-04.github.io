@@ -10,9 +10,14 @@
 <style>
   body { height: 100vh; display: grid; grid-template-rows: auto auto minmax(0,1fr); }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
-  .bar button, .bar select, .notice button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #d4d4d4; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
-  .bar button:hover, .notice button:hover { border-color: var(--accent); color: var(--accent); }
-  #note { margin-right: 8px; }
+  .bar button, .bar select, .notice button, dialog button, dialog input { font: inherit; color: var(--ink); background: #fff; border: 1px solid #d4d4d4; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  .bar button:hover, .notice button:hover, dialog button:hover { border-color: var(--accent); color: var(--accent); }
+  #new { margin-right: 8px; }
+  dialog { width: min(360px, 90vw); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 24px; color: var(--ink); font-size: 14px; }
+  dialog::backdrop { background: rgb(0 0 0 / .25); }
+  dialog label { display: block; margin-bottom: 14px; }
+  dialog input { display: block; width: 100%; margin-top: 4px; padding: 6px 10px; cursor: auto; }
+  #create-error { margin: 0 0 14px; }
   #status { margin-left: auto; color: var(--faint); }
   #status.bad { color: #b42318; font-weight: 500; }
   .notice { background: #fdf3e7; padding: 10px 20px; font-size: 14px; }
@@ -33,6 +38,7 @@
 <body>
 <div class="bar">
   <select id="note" aria-label="Note"></select>
+  <button id="new">New page</button>
   <button data-before="## " data-text="Heading" data-line>Heading</button>
   <button data-before="**" data-text="bold" data-after="**">Bold</button>
   <button data-before="*" data-text="italic" data-after="*">Italic</button>
@@ -43,6 +49,12 @@
   <button data-before="$$&#10;" data-text="z_{t+1} = d(z_t, a_t)" data-after="&#10;$$&#10;" data-line>Centred equation</button>
   <span id="status" role="status"></span>
 </div>
+<dialog id="create" aria-label="New page"><form id="create-form">
+  <label>Title <input id="new-title" required maxlength="120" autocomplete="off"></label>
+  <label>Topic <input id="new-topic" list="topics" required maxlength="60" autocomplete="off" placeholder="Pick one or type a new one"></label><datalist id="topics"></datalist>
+  <p class="warn" id="create-error" role="alert" hidden></p>
+  <button>Create</button> <button type="button" id="cancel">Cancel</button>
+</form></dialog>
 <div class="notice" id="notice" hidden>This note was changed outside the editor while you were typing.
   <button id="theirs">Load that version, drop my typing</button><button id="mine">Keep my version</button></div>
 <div class="panes">
@@ -181,6 +193,29 @@ $('note').onchange = async event => {
   await save();
   if (fullText() !== saved) { event.target.value = name; return; }
   load(next).catch(error => { event.target.value = name; status(error.message, true); });
+};
+
+const createError = text => { $('create-error').textContent = text; $('create-error').hidden = !text; };
+$('new').onclick = async () => {
+  try {
+    const topics = await (await fetch('/api/topics')).json();
+    $('topics').replaceChildren(...topics.map(topic => new Option(topic, topic)));
+    $('new-title').value = $('new-topic').value = ''; createError(''); $('create').showModal();
+  } catch { status('The editor has stopped. Start it again in Terminal.', true); }
+};
+$('cancel').onclick = () => $('create').close();
+$('create-form').onsubmit = async event => {
+  event.preventDefault();
+  await save();
+  if (fullText() !== saved) { createError('Your current page is not saved yet. Close this and check the message at the top right.'); return; }
+  try {
+    const { code, data } = await api('', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: $('new-title').value, topic: $('new-topic').value }) });
+    if (code !== 201) { createError(data.error); return; }
+    $('note').add(new Option(data.name, data.name));
+    $('create').close();
+    await load(data.name); body.focus();
+  } catch { createError('Could not create the page. Is the editor still running in Terminal?'); }
 };
 addEventListener('keydown', event => {
   if (!event.metaKey && !event.ctrlKey) return;

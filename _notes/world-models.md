@@ -11,6 +11,8 @@ art: world-models
 theme: klein
 icons: [State, Observation, Value, Embedding]
 updated: 2026-12-12
+# Sends old links here.
+redirect_from: /notes/world-models/
 ---
 
 <div class="box red" markdown="1">
