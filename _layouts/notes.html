@@ -6,7 +6,10 @@ layout: base
 <article class="intro">
 {{ content }}
 </article>
+{% comment %} These topics come first, in this order. Any other topic follows them. {% endcomment %}
 {% assign topics = "World models,Reinforcement learning,Imitation learning,VLAs" | split: "," %}
+{% assign other_topics = site.notes | map: "topic" | sort %}
+{% assign topics = topics | concat: other_topics | uniq %}
 {% for topic in topics %}
 {% assign notes = site.notes | where: "topic", topic | sort: "updated" | reverse %}
 {% if notes.size > 0 %}
@@ -36,4 +39,4 @@ layout: base
 </section>
 {% endif %}
 {% endfor %}
-{% if site.notes.size == 0 %}<p>The first note is on its way.</p>{% endif %}
+{% if site.notes.size == 0 %}<p>The first piece is on its way.</p>{% endif %}

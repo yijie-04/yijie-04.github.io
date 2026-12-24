@@ -4,7 +4,7 @@
 **Working mode:** Yijie writes, Claude edits (facts, clarity, citations). Outlines contain questions, not answers.
 
 ## Decisions
-- One Markdown file per note in `_notes/`, served at `/notes/<file-name>/`. Index at `/notes/`, with an introduction Yijie writes in `notes/index.md`.
+- One Markdown file per note in `_notes/`, served at `/writing/<file-name>/`. Index at `/writing/`, with an introduction Yijie writes in `writing/index.md`.
 - Topics, in order: World models, Reinforcement learning, Imitation learning, VLAs. Only topics with a published note appear.
 - Note shape: question, plain-words idea, key equations, what confused me, papers, updated date.
 - `published: false` keeps a note off the site. The repo is public, so a pushed draft is still readable on GitHub.
@@ -21,7 +21,7 @@
 
 ## Steps
 - [x] `_config.yml`: notes collection; exclude `plan/` and `tools/` from the public site
-- [x] `_layouts/base.html`, `_layouts/note.html`, `_layouts/notes.html`, `notes/index.md`, `notes.css`
+- [x] `_layouts/base.html`, `_layouts/note.html`, `_layouts/notes.html`, `writing/index.md`, `notes.css`
 - [x] Notes link in the `index.html` menu
 - [x] `_notes/world-models.md` outline, unpublished
 - [x] Build with github-pages 232, normal and `--unpublished`; check desktop and phone widths, equations, code, table
